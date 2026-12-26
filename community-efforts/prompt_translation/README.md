@@ -62,3 +62,25 @@ We started efforts to translate the prompts into several languages (shown below)
         <td>Vietnamese</td>
     </tr>
 </table>
+
+## Compare LLM judgments with human judgments
+
+For the next evaluation stage discussed in [#61](https://github.com/huggingface/data-is-better-together/issues/61), the offline helper `pairwise_agreement.py` compares independently collected human and model-judge preferences without calling an endpoint or uploading annotations.
+
+Input is UTF-8 JSON Lines, one comparison per language, prompt ID and unordered model pair. Each row has fields `language`, `prompt_id`, `model_a`, `model_b`, `human_preference`, and `judge_preference`. Preferences are `a`, `b`, or `tie`, relative to the display order on each row. Collect the human preference separately from the model judge's response; do not use model-generated labels as human annotations. The following row is a **synthetic format example**, not a collected judgment:
+
+```json
+{"language":"bn","prompt_id":"example-1","model_a":"model-x","model_b":"model-y","human_preference":"a","judge_preference":"b"}
+```
+
+```bash
+python community-efforts/prompt_translation/pairwise_agreement.py judgments.jsonl
+```
+
+The report separates language and model pair, counts exact agreement (including ties), provides Cohen's kappa and a confusion matrix, and reports agreement excluding comparisons with either tie. Undefined statistics are JSON `null`, not zero. Reversed display orders are normalized and duplicate comparisons are rejected. This tool expects one adjudicated human label and one judge label per comparison; it does not aggregate multiple raters or prove that a judge is reliable. Keep provenance and sample counts with the report, and confirm the source data license before sharing.
+
+Run the synthetic-only tests from the repository root:
+
+```bash
+python -m unittest discover -s community-efforts/prompt_translation -p 'test_pairwise_agreement.py'
+```
